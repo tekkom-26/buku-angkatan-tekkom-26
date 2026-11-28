@@ -136,10 +136,10 @@
                             {{ $moment['meta'] ?? '' }}
                         </span>
                     </div>
-                    <h3 class="font-display text-base font-bold text-text-primary leading-snug">
+                    <h3 class="font-display text-base font-bold text-text-primary leading-snug break-words">
                         {{ $moment['title'] ?? '' }}
                     </h3>
-                    <p class="font-body text-xs text-text-secondary mt-1 leading-relaxed">
+                    <p class="font-body text-xs text-text-secondary mt-1 leading-relaxed break-words">
                         {{ $moment['description'] ?? '' }}
                     </p>
                 </div>
@@ -147,13 +147,13 @@
         </div>
 
         {{-- Minimalist Pagination Bar (>= 28x28px touch target per dot) --}}
-        <div class="flex items-center justify-between gap-4 px-4 sm:px-6 py-2.5 border-t border-white/10 bg-surface-card/50">
-            <span class="hidden sm:inline font-mono text-xs text-text-muted whitespace-nowrap">
+        <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-2.5 border-t border-white/10 bg-surface-card/50">
+            <span class="hidden sm:inline font-mono text-xs text-text-muted whitespace-nowrap shrink-0">
                 <span class="text-brand-gold font-semibold" x-text="String(activeSlide + 1).padStart(2, '0')">01</span>
                 / {{ str_pad((string) count($moments), 2, '0', STR_PAD_LEFT) }}
             </span>
 
-            <div class="flex items-center gap-1 mx-auto sm:mx-0" role="tablist" aria-label="Navigasi slide momen angkatan">
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-1 mx-auto sm:mx-0 min-w-0" role="tablist" aria-label="Navigasi slide momen angkatan">
                 @foreach ($moments as $index => $moment)
                     <button
                         type="button"
