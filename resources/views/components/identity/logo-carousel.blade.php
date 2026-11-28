@@ -63,19 +63,19 @@
                     :class="activeSlide === {{ $loop->iteration }}
                         ? 'bg-brand-red border-brand-red-hover text-text-primary font-semibold'
                         : 'bg-surface-card/70 border-white/10 text-text-secondary hover:border-brand-gold/40 hover:text-text-primary'"
-                    class="min-h-10 px-3.5 py-2 rounded-xl border font-display text-xs transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap"
+                    class="min-h-10 max-w-full px-3.5 py-2 rounded-xl border font-display text-xs transition-colors cursor-pointer inline-flex items-center gap-2 text-left break-words"
                 >
-                    <span class="font-mono text-brand-gold font-bold">{{ $slide['number'] }}</span>
-                    <span>{{ $slide['part'] }}</span>
+                    <span class="font-mono text-brand-gold font-bold shrink-0">{{ $slide['number'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <span class="min-w-0 break-words">{{ $slide['part'] ?? '' }}</span>
                 </button>
             @endforeach
         </div>
 
         {{-- Split Showcase Container (Single Clean Container, Zero Double Nesting) --}}
-        <div class="grid overflow-hidden rounded-2xl border border-white/10 bg-surface-card/80 lg:grid-cols-2">
+        <div class="grid grid-cols-1 overflow-hidden rounded-2xl border border-white/10 bg-surface-card/80 lg:grid-cols-2">
 
             {{-- Left Visual Stage --}}
-            <div class="relative min-h-[20rem] sm:min-h-[26rem] bg-canvas-base/80 border-b lg:border-b-0 lg:border-r border-white/10 grid">
+            <div class="relative min-w-0 min-h-[18rem] sm:min-h-[26rem] bg-canvas-base/80 border-b lg:border-b-0 lg:border-r border-white/10 grid grid-cols-1">
                 @foreach ($slides as $slide)
                     @php
                         $isSlidePlaceholder = empty($slide['image']);
@@ -88,19 +88,19 @@
                         x-transition:leave="transition duration-150 ease-in"
                         x-transition:leave-start="opacity-100"
                         x-transition:leave-end="opacity-0"
-                        class="col-start-1 row-start-1 flex items-center justify-center p-6 sm:p-10"
+                        class="col-start-1 row-start-1 min-w-0 flex items-center justify-center p-5 sm:p-10"
                     >
                         @if ($isSlidePlaceholder)
                             <x-wireframe-slot
                                 variant="emblem"
-                                :label="'Elemen ' . $slide['number'] . ': ' . $slide['part']"
-                                :hint="$slide['detail']"
+                                :label="'Elemen ' . ($slide['number'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT)) . ': ' . ($slide['part'] ?? '')"
+                                :hint="$slide['detail'] ?? ''"
                                 class="rounded-xl"
                             />
                         @else
                             <img
                                 src="{{ asset($slide['image']) }}"
-                                alt="{{ $slide['title'] }}"
+                                alt="{{ $slide['title'] ?? '' }}"
                                 class="max-h-72 max-w-full object-contain select-none"
                                 loading="lazy"
                             />
@@ -110,10 +110,10 @@
             </div>
 
             {{-- Right Editorial Dossier --}}
-            <div class="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
-                <div>
-                    <div class="mb-6 flex items-center justify-between gap-2 border-b border-white/10 pb-4">
-                        <p class="font-display text-xs font-medium text-text-muted">
+            <div class="min-w-0 flex flex-col justify-between p-4 sm:p-8 lg:p-10">
+                <div class="min-w-0">
+                    <div class="mb-5 sm:mb-6 flex items-center justify-between gap-2 border-b border-white/10 pb-4">
+                        <p class="font-display text-xs font-medium text-text-muted min-w-0 truncate">
                             Makna Elemen
                         </p>
                         <span class="inline-flex items-center rounded-full bg-surface-elevated border border-white/10 px-3 py-1 font-mono text-xs font-semibold text-text-primary whitespace-nowrap shrink-0">
@@ -121,7 +121,7 @@
                         </span>
                     </div>
 
-                    <div class="grid">
+                    <div class="grid grid-cols-1">
                         @foreach ($slides as $slide)
                             <div
                                 x-show="activeSlide === {{ $loop->iteration }}"
@@ -131,20 +131,20 @@
                                 x-transition:leave="transition duration-150 ease-in"
                                 x-transition:leave-start="opacity-100"
                                 x-transition:leave-end="opacity-0"
-                                class="col-start-1 row-start-1 min-h-48"
+                                class="col-start-1 row-start-1 min-w-0 min-h-40 sm:min-h-48"
                             >
-                                <p class="font-display text-xs font-semibold uppercase tracking-wider text-brand-gold">
-                                    {{ $slide['eyebrow'] }}
+                                <p class="font-display text-xs font-semibold uppercase tracking-wider text-brand-gold break-words">
+                                    {{ $slide['eyebrow'] ?? '' }}
                                 </p>
-                                <h3 class="mt-2.5 max-w-lg font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-text-primary">
-                                    {{ $slide['title'] }}
+                                <h3 class="mt-2.5 max-w-lg font-display text-xl sm:text-3xl font-bold leading-snug tracking-tight text-text-primary break-words">
+                                    {{ $slide['title'] ?? '' }}
                                 </h3>
-                                <p class="mt-4 max-w-lg font-body text-sm sm:text-base leading-relaxed text-text-secondary">
-                                    {{ $slide['description'] }}
+                                <p class="mt-3 sm:mt-4 max-w-lg font-body text-sm sm:text-base leading-relaxed text-text-secondary whitespace-pre-line break-words">
+                                    {{ $slide['description'] ?? '' }}
                                 </p>
                                 @if (!empty($slide['detail']))
-                                    <div class="mt-6">
-                                        <span class="inline-flex items-center rounded-full border border-brand-gold/30 bg-brand-gold/10 px-3.5 py-1.5 font-display text-xs font-medium text-brand-gold">
+                                    <div class="mt-5 sm:mt-6">
+                                        <span class="inline-flex max-w-full items-center rounded-full border border-brand-gold/30 bg-brand-gold/10 px-3.5 py-1.5 font-display text-xs font-medium text-brand-gold whitespace-normal break-words">
                                             {{ $slide['detail'] }}
                                         </span>
                                     </div>
@@ -155,8 +155,8 @@
                 </div>
 
                 {{-- Navigation Controls (Dot touch target >= 28px, Arrows >= 44px) --}}
-                <div class="mt-8 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
-                    <div class="flex items-center gap-1" role="tablist" aria-label="Pilih slide komponen logo">
+                <div class="mt-6 sm:mt-8 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-t border-white/10 pt-5 sm:pt-6">
+                    <div class="flex flex-wrap items-center gap-1 min-w-0 flex-1" role="tablist" aria-label="Pilih slide komponen logo">
                         @foreach ($slides as $slide)
                             <button
                                 type="button"
@@ -173,7 +173,7 @@
                         @endforeach
                     </div>
 
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2.5 shrink-0 ml-auto">
                         <button
                             type="button"
                             class="grid size-11 place-items-center rounded-xl border border-white/15 bg-canvas-base text-text-primary transition hover:border-brand-gold hover:text-brand-gold active:scale-95 cursor-pointer"

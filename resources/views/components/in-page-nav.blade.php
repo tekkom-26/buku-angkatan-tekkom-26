@@ -50,7 +50,7 @@
     }"
     @scroll.window.throttle.100ms="updateActiveSection()"
     @keydown.escape.window="open = false"
-    class="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center"
+    class="fixed right-3 bottom-5 sm:right-0 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-40 flex items-end sm:items-center"
 >
     {{-- ── STATE 1: COLLAPSED (Minimalist Handle) ── --}}
     <button
@@ -59,7 +59,7 @@
         @click="open = true"
         aria-label="Buka navigasi halaman [NAV]"
         :aria-expanded="open ? 'true' : 'false'"
-        class="group flex flex-col items-center gap-1.5 py-3 px-2.5 rounded-l-xl bg-surface-card border border-r-0 border-white/10 text-text-primary hover:border-brand-gold/40 hover:text-brand-gold transition-all duration-180 cursor-pointer"
+        class="group flex flex-row sm:flex-col items-center gap-1.5 py-2.5 px-3 sm:py-3 sm:px-2.5 rounded-xl sm:rounded-r-none sm:rounded-l-xl bg-surface-card/90 backdrop-blur-md border sm:border-r-0 border-white/15 text-text-primary shadow-md sm:shadow-none hover:border-brand-gold/40 hover:text-brand-gold transition-all duration-180 cursor-pointer"
     >
         <span class="font-mono text-xs font-bold uppercase tracking-wider">
             [NAV]
@@ -81,7 +81,7 @@
         x-transition:leave-end="opacity-0 translate-x-4"
         @click.outside="open = false"
         style="display: none;"
-        class="mr-3 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-surface-card border border-brand-gold/30 shadow-lg overflow-hidden"
+        class="sm:mr-3 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-surface-card border border-brand-gold/30 shadow-lg overflow-hidden"
     >
         <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-white/10 bg-canvas-base">
             <span class="font-mono text-xs font-bold uppercase tracking-wider text-brand-gold">

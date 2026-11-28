@@ -63,4 +63,16 @@ class IdentityLogoCarouselTest extends TestCase
         $this->assertStringNotContainsString('text-[#', $content);
         $this->assertStringNotContainsString('border-[#', $content);
     }
+
+    public function test_logo_and_mascot_carousels_use_mobile_safe_wrapping_classes(): void
+    {
+        $response = $this->get('/identity');
+        $response->assertOk();
+        $content = $response->getContent();
+
+        $this->assertStringContainsString('grid grid-cols-1 overflow-hidden rounded-2xl', $content);
+        $this->assertStringContainsString('min-w-0 flex flex-col justify-between p-4 sm:p-8 lg:p-10', $content);
+        $this->assertStringContainsString('flex flex-wrap items-center gap-1 min-w-0 flex-1', $content);
+        $this->assertStringContainsString('whitespace-pre-line break-words', $content);
+    }
 }
