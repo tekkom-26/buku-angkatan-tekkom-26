@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Services\ContentImageService;
 use App\Services\WebContentService;
 use BackedEnum;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -139,46 +140,42 @@ class ManageIdentityContent extends Page
                             ]),
 
                         // ==========================================
-                        // TAB 3: EMPAT PILAR WARNA
+                        // TAB 3: PILAR WARNA RESMI
                         // ==========================================
                         Tab::make('Pilar Warna')
                             ->icon(Heroicon::OutlinedSwatch)
                             ->schema([
-                                Section::make('Empat Pilar Warna Resmi')
-                                    ->description('Sistem kromatik identitas visual angkatan')
+                                Section::make('Pilar Warna Resmi')
+                                    ->description('Pilih warna lewat color picker atau ketik kode HEX langsung (mis. #252525, #D4AF37, #690F1D).')
                                     ->schema([
                                         Repeater::make('color_pillars.pillars')
                                             ->label('Daftar Pilar Warna')
+                                            ->addActionLabel('Tambah Pilar Warna')
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['index'] ?? '').' — '.($state['name'] ?? 'Warna Baru').' '.(filled($state['hexLabel'] ?? null) ? '('.strtoupper((string) $state['hexLabel']).')' : ''), ' —'))
                                             ->schema([
                                                 TextInput::make('index')
-                                                    ->label('Indeks (01-04)')
+                                                    ->label('Indeks (mis. 01)')
                                                     ->required()
                                                     ->maxLength(10),
 
                                                 TextInput::make('name')
-                                                    ->label('Nama Warna (e.g. Sky Wash)')
+                                                    ->label('Nama Warna (mis. Charcoal, Tech Gold)')
                                                     ->required()
                                                     ->maxLength(255),
 
                                                 TextInput::make('role')
-                                                    ->label('Peran Desain')
+                                                    ->label('Peran / Makna Singkat')
                                                     ->required()
                                                     ->maxLength(255),
 
-                                                TextInput::make('hexLabel')
-                                                    ->label('Kode HEX Tampilan (e.g. #80bab2)')
+                                                ColorPicker::make('hexLabel')
+                                                    ->label('Warna & Kode HEX')
+                                                    ->hex()
                                                     ->required()
-                                                    ->maxLength(20),
-
-                                                TextInput::make('tokenName')
-                                                    ->label('Semantic Token (e.g. secondary-500)')
-                                                    ->required()
-                                                    ->maxLength(50),
-
-                                                TextInput::make('swatchClass')
-                                                    ->label('Swatch Tailwind Classes')
-                                                    ->required()
-                                                    ->maxLength(255),
+                                                    ->regex('/^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                                    ->dehydrateStateUsing(static fn (?string $state): ?string => app(WebContentService::class)->normalizeHexColor($state) ?? $state)
+                                                    ->helperText('Klik kotak warna atau ketik kode HEX (mis. #232323 atau #D4AF37). Warna kotak & kontras teks otomatis menyesuaikan.'),
 
                                                 Textarea::make('philosophy')
                                                     ->label('Filosofi Warna')
@@ -410,6 +407,10 @@ class ManageIdentityContent extends Page
     protected function prepareFormData(WebContentService $contentService): array
     {
         $content = $contentService->getIdentityContent();
+
+        $content['color_pillars']['pillars'] = $contentService->resolveColorPillars(
+            $content['color_pillars']['pillars'] ?? null,
+        );
 
         $content['logo_symbolism']['slides'] = $contentService->resolveIdentitySlides(
             $content['logo_symbolism']['slides'] ?? null,

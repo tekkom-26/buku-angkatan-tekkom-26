@@ -150,6 +150,111 @@ class WebContentService
     }
 
     /**
+     * Normalisasi kode warna HEX menjadi format 6-digit kapital (#RRGGBB).
+     * Mengembalikan null jika format tidak valid.
+     */
+    public function normalizeHexColor(?string $hex): ?string
+    {
+        if (! is_string($hex)) {
+            return null;
+        }
+
+        $trimmed = ltrim(trim($hex), '#');
+
+        if (preg_match('/^[0-9a-fA-F]{3}$/', $trimmed) === 1) {
+            $trimmed = $trimmed[0].$trimmed[0].$trimmed[1].$trimmed[1].$trimmed[2].$trimmed[2];
+        }
+
+        if (preg_match('/^[0-9a-fA-F]{6}$/', $trimmed) !== 1) {
+            return null;
+        }
+
+        return '#'.strtoupper($trimmed);
+    }
+
+    /**
+     * Tentukan apakah warna HEX tergolong terang sehingga membutuhkan teks gelap agar kontras.
+     */
+    public function isLightHexColor(string $hex): bool
+    {
+        $normalized = $this->normalizeHexColor($hex);
+        if ($normalized === null) {
+            return false;
+        }
+
+        $r = hexdec(substr($normalized, 1, 2));
+        $g = hexdec(substr($normalized, 3, 2));
+        $b = hexdec(substr($normalized, 5, 2));
+
+        $luminance = ((0.299 * $r) + (0.587 * $g) + (0.114 * $b)) / 255;
+
+        return $luminance >= 0.58;
+    }
+
+    /**
+     * Deteksi apakah data pilar warna masih berupa template legacy 4 warna lama
+     * (Sky Wash, Butter Cream, Deep Plum, Snow White) yang belum pernah diubah.
+     *
+     * @param  array<int, mixed>  $pillars
+     */
+    public function isUntouchedLegacyColorPillars(array $pillars): bool
+    {
+        $legacyNames = ['Sky Wash', 'Butter Cream', 'Deep Plum', 'Snow White'];
+
+        if (count($pillars) !== count($legacyNames)) {
+            return false;
+        }
+
+        $names = [];
+        foreach ($pillars as $pillar) {
+            if (! is_array($pillar)) {
+                return false;
+            }
+            $names[] = $pillar['name'] ?? null;
+        }
+
+        return $names === $legacyNames;
+    }
+
+    /**
+     * Resolusi daftar pilar warna Identitas dengan normalisasi HEX otomatis,
+     * kontras teks, dan fallback ke 3 warna resmi COMETS 2026 jika kosong/legacy.
+     *
+     * @param  array<int, mixed>|null  $pillars
+     * @return array<int, array<string, mixed>>
+     */
+    public function resolveColorPillars(?array $pillars): array
+    {
+        $normalized = array_values(array_filter(
+            $pillars ?? [],
+            static fn (mixed $pillar): bool => is_array($pillar) && filled($pillar['name'] ?? null),
+        ));
+
+        if ($normalized === [] || $this->isUntouchedLegacyColorPillars($normalized)) {
+            /** @var array<int, array<string, mixed>> $normalized */
+            $normalized = config('content.identity.color_pillars.pillars', []);
+        }
+
+        return array_map(function (array $pillar, int $idx): array {
+            $hex = $this->normalizeHexColor(is_string($pillar['hexLabel'] ?? null) ? $pillar['hexLabel'] : null)
+                ?? '#252525';
+            $isLight = $this->isLightHexColor($hex);
+
+            return [
+                'index' => (string) ($pillar['index'] ?? str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT)),
+                'name' => (string) ($pillar['name'] ?? ''),
+                'role' => (string) ($pillar['role'] ?? ''),
+                'hexLabel' => $hex,
+                'philosophy' => (string) ($pillar['philosophy'] ?? ''),
+                'isLight' => $isLight,
+                'swatchTextClass' => $isLight
+                    ? 'text-canvas-base border border-white/15'
+                    : 'text-text-primary border border-white/15',
+            ];
+        }, $normalized, array_keys($normalized));
+    }
+
+    /**
      * Invalidate content cache.
      * If $section is null, clear all content caches.
      */

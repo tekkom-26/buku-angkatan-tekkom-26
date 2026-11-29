@@ -5,38 +5,18 @@
 
 @php
     $c = $content ?? [];
+    $pillars = app(\App\Services\WebContentService::class)->resolveColorPillars(
+        $pillars ?? ($c['pillars'] ?? null),
+    );
 
-    $cometsPillars = [
-        [
-            'index' => '01',
-            'name' => 'Charcoal',
-            'role' => 'Kebersamaan · 60% Kanvas Utama',
-            'hexLabel' => '#252525',
-            'tokenName' => 'surface-card',
-            'swatchClass' => 'bg-surface-card text-text-primary border border-white/15',
-            'philosophy' => 'Melambangkan nilai Kebersamaan: fondasi yang teduh, kokoh, dan menyatukan seluruh latar belakang anggota angkatan Teknik Komputer 2026 dalam satu ruang tumbuh bersama.',
-        ],
-        [
-            'index' => '02',
-            'name' => 'Tech Gold',
-            'role' => 'Potensi Diri · 30% Aksen Utama',
-            'hexLabel' => '#D4AF37',
-            'tokenName' => 'brand-gold',
-            'swatchClass' => 'bg-brand-gold text-canvas-base border border-brand-gold-glow',
-            'philosophy' => 'Melambangkan Potensi Diri dan kejayaan rekayasa: kilau konduktor emas pada sirkuit prosesor dan madu sarang lebah yang memancarkan inovasi serta daya cipta.',
-        ],
-        [
-            'index' => '03',
-            'name' => 'Blood Red',
-            'role' => 'Ketangguhan · 10% Aksi & Tekad',
-            'hexLabel' => '#690F1D',
-            'tokenName' => 'brand-red',
-            'swatchClass' => 'bg-brand-red text-text-primary border border-brand-red-hover',
-            'philosophy' => 'Melambangkan nilai Ketangguhan: bara keberanian, tekad baja yang pantang padam saat melewati masa-masa sulit, serta energi penggerak utama koloni COMETS 2026.',
-        ],
-    ];
-
-    $pillars = (! empty($c['pillars']) && count($c['pillars']) === 3) ? $c['pillars'] : $cometsPillars;
+    $pillarCount = count($pillars);
+    $pillarGridClass = match (true) {
+        $pillarCount <= 1 => 'grid-cols-1 max-w-md',
+        $pillarCount === 2 => 'grid-cols-1 md:grid-cols-2',
+        $pillarCount === 4 => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+        default => 'grid-cols-1 md:grid-cols-3',
+    };
+    $pillarHeadingPrefix = $pillarCount === 3 ? 'Tiga Pilar Warna Resmi' : 'Pilar Warna Resmi';
 
     $chantStanzas = $c['chant_stanzas'] ?? [
         [
@@ -98,16 +78,19 @@
                 id="color-pillars-heading"
                 class="font-display text-2xl sm:text-4xl font-bold text-text-primary tracking-tight leading-tight"
             >
-                Tiga Pilar Warna Resmi &amp; Yel-Yel {{ $cohortName ?? 'COMETS 2026' }}
+                {{ $pillarHeadingPrefix }} &amp; Yel-Yel {{ $cohortName ?? 'COMETS 2026' }}
             </h2>
         </div>
 
-        {{-- 1. 3 Color Pillars Grid (Clean Surface without Nested Token Boilerplate) --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch mb-12">
+        {{-- Color Pillars Grid (Dynamic HEX Swatch with Automatic High-Contrast Text) --}}
+        <div class="grid {{ $pillarGridClass }} gap-6 items-stretch mb-12">
             @foreach ($pillars as $pillar)
-                <article class="rounded-2xl border border-white/10 bg-surface-card/75 p-5 sm:p-6 flex flex-col justify-between gap-5">
-                    <div>
-                        <div class="h-32 w-full rounded-xl p-4 flex flex-col justify-between {{ $pillar['swatchClass'] }} mb-5">
+                <article class="min-w-0 rounded-2xl border border-white/10 bg-surface-card/75 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                    <div class="min-w-0">
+                        <div
+                            class="h-32 w-full rounded-xl p-4 flex flex-col justify-between {{ $pillar['swatchTextClass'] }} mb-5"
+                            style="background-color: {{ $pillar['hexLabel'] }};"
+                        >
                             <span class="font-mono text-xs font-semibold opacity-80">
                                 {{ $pillar['index'] }}
                             </span>
@@ -118,15 +101,15 @@
                             </div>
                         </div>
 
-                        <h3 class="font-display text-xl font-bold text-text-primary mb-1">
+                        <h3 class="font-display text-xl font-bold text-text-primary mb-1 break-words">
                             {{ $pillar['name'] }}
                         </h3>
 
-                        <p class="font-display text-xs font-semibold text-brand-gold mb-3">
+                        <p class="font-display text-xs font-semibold text-brand-gold mb-3 break-words">
                             {{ str_replace('//', '·', $pillar['role']) }}
                         </p>
 
-                        <p class="font-body text-sm leading-relaxed text-text-secondary">
+                        <p class="font-body text-sm leading-relaxed text-text-secondary break-words">
                             {{ $pillar['philosophy'] }}
                         </p>
                     </div>
