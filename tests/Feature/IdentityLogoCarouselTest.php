@@ -74,5 +74,7 @@ class IdentityLogoCarouselTest extends TestCase
         $this->assertStringContainsString('min-w-0 flex flex-col justify-between p-4 sm:p-8 lg:p-10', $content);
         $this->assertStringContainsString('flex flex-wrap items-center gap-1 min-w-0 flex-1', $content);
         $this->assertStringContainsString('whitespace-pre-line break-words', $content);
+        $this->assertStringContainsString('h-52 sm:h-64 lg:h-72 rounded-2xl', $content);
+        $this->assertStringContainsString('max-h-52 sm:max-h-60 max-w-full object-contain', $content);
     }
 }

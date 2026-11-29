@@ -75,7 +75,7 @@
         <div class="grid grid-cols-1 overflow-hidden rounded-2xl border border-white/10 bg-surface-card/80 lg:grid-cols-2">
 
             {{-- Left Visual Stage --}}
-            <div class="relative min-w-0 min-h-[18rem] sm:min-h-[26rem] bg-canvas-base/80 border-b lg:border-b-0 lg:border-r border-white/10 grid grid-cols-1">
+            <div class="relative min-w-0 min-h-[16rem] sm:min-h-[22rem] bg-canvas-base/80 border-b lg:border-b-0 lg:border-r border-white/10 grid grid-cols-1">
                 @foreach ($slides as $slide)
                     @php
                         $isSlidePlaceholder = empty($slide['image']) || str_contains($slide['image'], 'Placeholder.png');
@@ -88,7 +88,7 @@
                         x-transition:leave="transition duration-150 ease-in"
                         x-transition:leave-start="opacity-100"
                         x-transition:leave-end="opacity-0"
-                        class="col-start-1 row-start-1 min-w-0 flex items-center justify-center p-5 sm:p-10"
+                        class="col-start-1 row-start-1 min-w-0 flex items-center justify-center p-5 sm:p-8"
                     >
                         @if ($isSlidePlaceholder)
                             <x-wireframe-slot
@@ -101,7 +101,7 @@
                             <img
                                 src="{{ asset($slide['image']) }}"
                                 alt="{{ $slide['title'] ?? '' }}"
-                                class="max-h-72 max-w-full object-contain select-none"
+                                class="max-h-52 sm:max-h-60 max-w-full object-contain select-none"
                                 loading="lazy"
                             />
                         @endif
