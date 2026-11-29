@@ -8,6 +8,7 @@ use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ImageEntry;
@@ -189,7 +190,75 @@ class ManageIdentityContent extends Page
                             ]),
 
                         // ==========================================
-                        // TAB 4: SIMBOLISME LOGO
+                        // TAB 4: YEL-YEL & JARGON RESMI
+                        // ==========================================
+                        Tab::make('Yel-Yel & Jargon')
+                            ->icon(Heroicon::OutlinedMegaphone)
+                            ->schema([
+                                Section::make('Header & Jargon Utama')
+                                    ->schema([
+                                        TextInput::make('color_pillars.chant_title')
+                                            ->label('Judul Seksi Yel-Yel')
+                                            ->required()
+                                            ->maxLength(255),
+
+                                        Textarea::make('color_pillars.chant_description')
+                                            ->label('Deskripsi Singkat Yel-Yel')
+                                            ->rows(2)
+                                            ->required(),
+
+                                        Textarea::make('color_pillars.chant_jargon')
+                                            ->label('Jargon Utama Angkatan')
+                                            ->rows(2)
+                                            ->required(),
+                                    ]),
+
+                                Section::make('Daftar Bait Lirik Yel-Yel')
+                                    ->schema([
+                                        Repeater::make('color_pillars.chant_stanzas')
+                                            ->label('Bait Yel-Yel')
+                                            ->addActionLabel('Tambah Bait')
+                                            ->collapsible()
+                                            ->reorderable()
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['number'] ?? '').' — '.($state['title'] ?? 'Bait Baru'), ' —'))
+                                            ->schema([
+                                                TextInput::make('number')
+                                                    ->label('Nomor Bait (mis. 01)')
+                                                    ->required()
+                                                    ->maxLength(10),
+
+                                                Select::make('accent')
+                                                    ->label('Warna Aksen Kartu')
+                                                    ->options([
+                                                        'gold' => 'Emas (Tech Gold)',
+                                                        'red' => 'Merah (Blood Red)',
+                                                    ])
+                                                    ->default('gold')
+                                                    ->required(),
+
+                                                TextInput::make('title')
+                                                    ->label('Judul Bait')
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->columnSpanFull(),
+
+                                                Textarea::make('lines')
+                                                    ->label('Baris Lirik (1 baris per enter)')
+                                                    ->rows(5)
+                                                    ->required()
+                                                    ->formatStateUsing(static fn (mixed $state): string => is_array($state) ? implode("\n", $state) : (string) $state)
+                                                    ->dehydrateStateUsing(static fn (mixed $state): array => is_array($state)
+                                                        ? array_values(array_filter(array_map('trim', $state), 'filled'))
+                                                        : array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $state) ?: []), 'filled')))
+                                                    ->helperText('Tulis setiap baris lirik di baris baru. Baris yang diakhiri tanda seru (!) akan otomatis disorot emas.')
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->columns(2),
+                                    ]),
+                            ]),
+
+                        // ==========================================
+                        // TAB 5: SIMBOLISME LOGO
                         // ==========================================
                         Tab::make('Simbolisme Logo')
                             ->icon(Heroicon::OutlinedShieldCheck)

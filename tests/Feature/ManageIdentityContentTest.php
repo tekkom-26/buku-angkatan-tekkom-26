@@ -344,6 +344,39 @@ class ManageIdentityContentTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/class="[^"]*#[0-9a-fA-F]{3,8}[^"]*"/', $response->getContent());
     }
 
+    public function test_admin_can_edit_chant_jargon_and_stanzas_and_render_on_identity_page(): void
+    {
+        Livewire::actingAs($this->admin)
+            ->test(ManageIdentityContent::class)
+            ->fillForm([
+                'color_pillars' => [
+                    'chant_title' => 'Yel-Yel Terbaru COMETS',
+                    'chant_description' => 'Nyanyian kebersamaan angkatan terbaru.',
+                    'chant_jargon' => 'COMETS JAYA SELALU!',
+                    'chant_stanzas' => [
+                        [
+                            'number' => '01',
+                            'title' => 'Bait Pembuka Baru',
+                            'accent' => 'gold',
+                            'lines' => "Baris pertama yel-yel baru\nSemangat terus COMETS!",
+                        ],
+                    ],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Konten Identitas Berhasil Diperbarui');
+
+        $this->get('/identity')
+            ->assertOk()
+            ->assertSee('Yel-Yel Terbaru COMETS')
+            ->assertSee('COMETS JAYA SELALU!')
+            ->assertSee('Bait Pembuka Baru')
+            ->assertSee('Baris pertama yel-yel baru')
+            ->assertSee('Semangat terus COMETS!')
+            ->assertSee('Semua (1 Bait)');
+    }
+
     /**
      * Buat file gambar valid (PNG / JPG / WEBP) tanpa bergantung pada ekstensi GD.
      */

@@ -173,4 +173,31 @@ class ManageLandingContentTest extends TestCase
             ->assertSee('Makrab COMETS 2026')
             ->assertSee('Sesi Lab Sistem Digital');
     }
+
+    public function test_admin_edits_to_jargon_cta_label_and_student_count_render_on_landing_page(): void
+    {
+        Livewire::actingAs($this->admin)
+            ->test(ManageLandingContent::class)
+            ->fillForm([
+                'decoding' => [
+                    'wordmark' => 'COMETS',
+                    'jargon' => 'BERSATU DALAM SATU KOLONI 2026!',
+                ],
+                'directory_banner' => [
+                    'headline' => 'Direktori Resmi COMETS',
+                    'description' => 'Temukan seluruh anggota angkatan.',
+                    'cta_label' => 'Lihat Semua Anggota',
+                    'total_students' => '212',
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Konten Beranda Berhasil Diperbarui');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('BERSATU DALAM SATU KOLONI 2026!')
+            ->assertSee('Lihat Semua Anggota')
+            ->assertSee('212');
+    }
 }
