@@ -40,8 +40,13 @@
             </p>
         </header>
 
-        {{-- Clean Proportional Cohort Emblem / Banner Frame --}}
-        <div class="relative w-full h-52 sm:h-64 lg:h-72 rounded-2xl border border-white/10 bg-surface-card/70 overflow-hidden">
+        {{-- Full-Bleed Cohort Emblem / Banner Frame --}}
+        <div @class([
+            'relative w-full',
+            'h-52 sm:h-64 lg:h-72' => $isPlaceholderBanner,
+            'aspect-video' => ! $isPlaceholderBanner,
+            'rounded-2xl border border-white/10 bg-surface-card/70 overflow-hidden',
+        ])>
             @if ($isPlaceholderBanner)
                 <x-wireframe-slot
                     variant="banner"
@@ -49,14 +54,12 @@
                     hint="Teknik Komputer FT Undip 2026"
                 />
             @else
-                <div class="flex h-full w-full items-center justify-center p-5 sm:p-8">
-                    <img
-                        src="{{ asset($bannerPlaceholder) }}"
-                        alt="Banner Kolaboratif Angkatan Teknik Komputer 2026"
-                        class="max-h-full max-w-full object-contain select-none"
-                        loading="lazy"
-                    />
-                </div>
+                <img
+                    src="{{ asset($bannerPlaceholder) }}"
+                    alt="Banner Kolaboratif Angkatan Teknik Komputer 2026"
+                    class="w-full h-full object-cover object-center select-none"
+                    loading="lazy"
+                />
             @endif
         </div>
 
