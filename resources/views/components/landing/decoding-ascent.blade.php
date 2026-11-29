@@ -22,24 +22,24 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
-            {{-- Left Visual Showcase: Clean Uncluttered Frame --}}
-            <div class="lg:col-span-5">
-                <div class="aspect-square w-full max-w-[360px] mx-auto rounded-2xl border border-white/10 bg-surface-card/70 overflow-hidden">
-                    @if ($isPlaceholderImage)
+            {{-- Left Visual Showcase: Frameless Hexagon Emblem --}}
+            <div class="lg:col-span-5 flex items-center justify-center">
+                @if ($isPlaceholderImage)
+                    <div class="aspect-square w-full max-w-[360px] mx-auto rounded-2xl border border-white/10 bg-surface-card/70 overflow-hidden">
                         <x-wireframe-slot
                             variant="mascot"
                             label="Maskot Bee-ner & Lambang COMETS"
                             hint="Teknik Komputer 2026"
                         />
-                    @else
-                        <img
-                            src="{{ asset($logoPlaceholder) }}"
-                            alt="Lambang dan Maskot COMETS 2026"
-                            class="w-full h-full object-contain p-6 select-none"
-                            loading="lazy"
-                        />
-                    @endif
-                </div>
+                    </div>
+                @else
+                    <img
+                        src="{{ asset($logoPlaceholder) }}"
+                        alt="Lambang dan Maskot COMETS 2026"
+                        class="aspect-square w-full max-w-[360px] mx-auto object-contain select-none"
+                        loading="lazy"
+                    />
+                @endif
             </div>
 
             {{-- Right Editorial Typography: Open & Breathing Layout --}}
