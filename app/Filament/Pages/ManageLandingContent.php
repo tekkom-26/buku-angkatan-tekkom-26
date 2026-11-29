@@ -80,7 +80,7 @@ class ManageLandingContent extends Page
                                             ->required(),
                                     ]),
 
-                                Section::make('Aksi & Media')
+                                Section::make('Tautan Tombol Aksi')
                                     ->columns(2)
                                     ->schema([
                                         TextInput::make('hero.directory_url')
@@ -89,24 +89,9 @@ class ManageLandingContent extends Page
                                             ->maxLength(255),
 
                                         TextInput::make('hero.identity_url')
-                                            ->label('URL Tombol Filosofi')
+                                            ->label('URL Tombol Identitas')
                                             ->required()
                                             ->maxLength(255),
-
-                                        Group::make([
-                                            ImageEntry::make('hero_mascot_preview')
-                                                ->label('Pratinjau Gambar Maskot Saat Ini')
-                                                ->imageHeight(140)
-                                                ->state(fn (Get $get): ?string => app(ContentImageService::class)->previewUrl($get('hero.mascot_placeholder'), ignorePlaceholder: true))
-                                                ->visible(fn (Get $get): bool => filled(app(ContentImageService::class)->previewUrl($get('hero.mascot_placeholder'), ignorePlaceholder: true))),
-
-                                            self::imageUpload('hero.mascot_upload', 'Unggah Gambar Maskot'),
-
-                                            TextInput::make('hero.mascot_placeholder')
-                                                ->label('Path Asset / URL R2 Maskot')
-                                                ->helperText('Terisi otomatis setelah unggah gambar ke Cloudflare R2, atau isi path/URL manual (mis. /assets/Placeholder.png).')
-                                                ->maxLength(500),
-                                        ])->columnSpanFull(),
                                     ]),
                             ]),
 
@@ -173,17 +158,18 @@ class ManageLandingContent extends Page
                         Tab::make('Decoding Section')
                             ->icon(Heroicon::OutlinedCube)
                             ->schema([
-                                Section::make('Identitas Typografi & Logo')
-                                    ->columns(2)
+                                Section::make('Identitas Jargon & Logo')
                                     ->schema([
                                         TextInput::make('decoding.wordmark')
-                                            ->label('Display Wordmark')
+                                            ->label('Label Wordmark (mis. COMETS)')
                                             ->required()
                                             ->maxLength(255),
 
-                                        TextInput::make('decoding.sub_label')
-                                            ->label('Sub-label Monospace')
-                                            ->maxLength(255),
+                                        Textarea::make('decoding.jargon')
+                                            ->label('Jargon / Kutipan Utama')
+                                            ->rows(2)
+                                            ->required()
+                                            ->maxLength(500),
 
                                         Group::make([
                                             ImageEntry::make('decoding_logo_preview')
@@ -198,27 +184,23 @@ class ManageLandingContent extends Page
                                                 ->label('Path Asset / URL R2 Logo')
                                                 ->helperText('Terisi otomatis setelah unggah gambar ke Cloudflare R2, atau isi path/URL manual (mis. /assets/Placeholder.png).')
                                                 ->maxLength(500),
-                                        ])->columnSpanFull(),
+                                        ]),
                                     ]),
 
-                                Section::make('Movement 01')
+                                Section::make('Pilar 01 (Filosofi Singkat)')
                                     ->schema([
-                                        TextInput::make('decoding.movement_one_title')
-                                            ->label('Tag Judul (Monospace)')
-                                            ->maxLength(255),
-
                                         TextInput::make('decoding.movement_one_heading')
-                                            ->label('Heading Movement 01')
+                                            ->label('Judul Pilar 01 (mis. Bee-ner (bi · ner))')
                                             ->maxLength(255),
 
                                         Textarea::make('decoding.movement_one_body')
-                                            ->label('Teks Narasi Movement 01')
+                                            ->label('Teks Penjelasan Pilar 01')
                                             ->rows(3),
                                     ]),
                             ]),
 
                         // ==========================================
-                        // TAB 3: DIRECTORY BANNER
+                        // TAB 4: DIRECTORY BANNER
                         // ==========================================
                         Tab::make('Directory Banner')
                             ->icon(Heroicon::OutlinedIdentification)
@@ -236,7 +218,7 @@ class ManageLandingContent extends Page
                                             ->required(),
 
                                         TextInput::make('directory_banner.cta_label')
-                                            ->label('Label Tombol CTA')
+                                            ->label('Label Tombol CTA (mis. Buka Direktori)')
                                             ->required()
                                             ->maxLength(255),
 
@@ -245,7 +227,7 @@ class ManageLandingContent extends Page
                                             ->maxLength(255),
 
                                         TextInput::make('directory_banner.total_students')
-                                            ->label('Badge Telemetri Mahasiswa (e.g. 100+)')
+                                            ->label('Angka Mahasiswa Aktif (mis. 205)')
                                             ->maxLength(50),
                                     ]),
                             ]),

@@ -13,6 +13,11 @@
         ? 'Member Angkatan 2026'
         : $rawHeadline;
     $description = $c['description'] ?? $description ?? 'Akses profil lengkap mahasiswa Teknik Komputer 2026 berdasarkan kelas, domisili, dan minat eksplorasi melalui sistem direktori terverifikasi.';
+    $rawCtaLabel = trim((string) ($c['cta_label'] ?? ''));
+    $ctaLabel = ($rawCtaLabel === '' || $rawCtaLabel === 'Jelajahi 100+ Profil Mahasiswa')
+        ? 'Buka Direktori'
+        : $rawCtaLabel;
+    $totalStudents = trim((string) ($c['total_students'] ?? $totalStudents ?? '205')) ?: '205';
     $rawDirectoryUrl = $c['directory_url'] ?? $directoryUrl ?? null;
 
     $resolvedDirectoryUrl = $rawDirectoryUrl ?? (
@@ -50,7 +55,7 @@
                             href="{{ $resolvedDirectoryUrl }}"
                             class="inline-flex items-center justify-center gap-2 min-h-11 px-6 py-3 border border-brand-gold/50 bg-brand-gold/10 text-brand-gold hover:bg-brand-gold/20 font-display font-semibold text-sm sm:text-base rounded-xl transition-colors"
                         >
-                            <span>Buka Direktori</span>
+                            <span>{{ $ctaLabel }}</span>
                             <span aria-hidden="true">&rarr;</span>
                         </a>
                     </div>
@@ -60,7 +65,7 @@
                 <div class="lg:col-span-6 grid grid-cols-3 divide-x divide-white/10 border-t lg:border-t-0 lg:border-l border-white/10 pt-8 lg:pt-0 lg:pl-8">
                     <div class="pr-4 sm:px-5">
                         <div class="font-display text-3xl sm:text-5xl font-bold text-brand-gold tracking-tight">
-                            205
+                            {{ $totalStudents }}
                         </div>
                         <p class="mt-2 font-body text-xs sm:text-sm text-text-secondary font-medium">
                             Mahasiswa Aktif

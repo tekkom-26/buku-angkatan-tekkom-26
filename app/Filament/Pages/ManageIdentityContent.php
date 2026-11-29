@@ -5,8 +5,10 @@ namespace App\Filament\Pages;
 use App\Services\ContentImageService;
 use App\Services\WebContentService;
 use BackedEnum;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ImageEntry;
@@ -139,46 +141,42 @@ class ManageIdentityContent extends Page
                             ]),
 
                         // ==========================================
-                        // TAB 3: EMPAT PILAR WARNA
+                        // TAB 3: PILAR WARNA RESMI
                         // ==========================================
                         Tab::make('Pilar Warna')
                             ->icon(Heroicon::OutlinedSwatch)
                             ->schema([
-                                Section::make('Empat Pilar Warna Resmi')
-                                    ->description('Sistem kromatik identitas visual angkatan')
+                                Section::make('Pilar Warna Resmi')
+                                    ->description('Pilih warna lewat color picker atau ketik kode HEX langsung (mis. #252525, #D4AF37, #690F1D).')
                                     ->schema([
                                         Repeater::make('color_pillars.pillars')
                                             ->label('Daftar Pilar Warna')
+                                            ->addActionLabel('Tambah Pilar Warna')
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['index'] ?? '').' — '.($state['name'] ?? 'Warna Baru').' '.(filled($state['hexLabel'] ?? null) ? '('.strtoupper((string) $state['hexLabel']).')' : ''), ' —'))
                                             ->schema([
                                                 TextInput::make('index')
-                                                    ->label('Indeks (01-04)')
+                                                    ->label('Indeks (mis. 01)')
                                                     ->required()
                                                     ->maxLength(10),
 
                                                 TextInput::make('name')
-                                                    ->label('Nama Warna (e.g. Sky Wash)')
+                                                    ->label('Nama Warna (mis. Charcoal, Tech Gold)')
                                                     ->required()
                                                     ->maxLength(255),
 
                                                 TextInput::make('role')
-                                                    ->label('Peran Desain')
+                                                    ->label('Peran / Makna Singkat')
                                                     ->required()
                                                     ->maxLength(255),
 
-                                                TextInput::make('hexLabel')
-                                                    ->label('Kode HEX Tampilan (e.g. #80bab2)')
+                                                ColorPicker::make('hexLabel')
+                                                    ->label('Warna & Kode HEX')
+                                                    ->hex()
                                                     ->required()
-                                                    ->maxLength(20),
-
-                                                TextInput::make('tokenName')
-                                                    ->label('Semantic Token (e.g. secondary-500)')
-                                                    ->required()
-                                                    ->maxLength(50),
-
-                                                TextInput::make('swatchClass')
-                                                    ->label('Swatch Tailwind Classes')
-                                                    ->required()
-                                                    ->maxLength(255),
+                                                    ->regex('/^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/')
+                                                    ->dehydrateStateUsing(static fn (?string $state): ?string => app(WebContentService::class)->normalizeHexColor($state) ?? $state)
+                                                    ->helperText('Klik kotak warna atau ketik kode HEX (mis. #232323 atau #D4AF37). Warna kotak & kontras teks otomatis menyesuaikan.'),
 
                                                 Textarea::make('philosophy')
                                                     ->label('Filosofi Warna')
@@ -192,7 +190,75 @@ class ManageIdentityContent extends Page
                             ]),
 
                         // ==========================================
-                        // TAB 4: SIMBOLISME LOGO
+                        // TAB 4: YEL-YEL & JARGON RESMI
+                        // ==========================================
+                        Tab::make('Yel-Yel & Jargon')
+                            ->icon(Heroicon::OutlinedMegaphone)
+                            ->schema([
+                                Section::make('Header & Jargon Utama')
+                                    ->schema([
+                                        TextInput::make('color_pillars.chant_title')
+                                            ->label('Judul Seksi Yel-Yel')
+                                            ->required()
+                                            ->maxLength(255),
+
+                                        Textarea::make('color_pillars.chant_description')
+                                            ->label('Deskripsi Singkat Yel-Yel')
+                                            ->rows(2)
+                                            ->required(),
+
+                                        Textarea::make('color_pillars.chant_jargon')
+                                            ->label('Jargon Utama Angkatan')
+                                            ->rows(2)
+                                            ->required(),
+                                    ]),
+
+                                Section::make('Daftar Bait Lirik Yel-Yel')
+                                    ->schema([
+                                        Repeater::make('color_pillars.chant_stanzas')
+                                            ->label('Bait Yel-Yel')
+                                            ->addActionLabel('Tambah Bait')
+                                            ->collapsible()
+                                            ->reorderable()
+                                            ->itemLabel(fn (array $state): ?string => trim(($state['number'] ?? '').' — '.($state['title'] ?? 'Bait Baru'), ' —'))
+                                            ->schema([
+                                                TextInput::make('number')
+                                                    ->label('Nomor Bait (mis. 01)')
+                                                    ->required()
+                                                    ->maxLength(10),
+
+                                                Select::make('accent')
+                                                    ->label('Warna Aksen Kartu')
+                                                    ->options([
+                                                        'gold' => 'Emas (Tech Gold)',
+                                                        'red' => 'Merah (Blood Red)',
+                                                    ])
+                                                    ->default('gold')
+                                                    ->required(),
+
+                                                TextInput::make('title')
+                                                    ->label('Judul Bait')
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->columnSpanFull(),
+
+                                                Textarea::make('lines')
+                                                    ->label('Baris Lirik (1 baris per enter)')
+                                                    ->rows(5)
+                                                    ->required()
+                                                    ->formatStateUsing(static fn (mixed $state): string => is_array($state) ? implode("\n", $state) : (string) $state)
+                                                    ->dehydrateStateUsing(static fn (mixed $state): array => is_array($state)
+                                                        ? array_values(array_filter(array_map('trim', $state), 'filled'))
+                                                        : array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $state) ?: []), 'filled')))
+                                                    ->helperText('Tulis setiap baris lirik di baris baru. Baris yang diakhiri tanda seru (!) akan otomatis disorot emas.')
+                                                    ->columnSpanFull(),
+                                            ])
+                                            ->columns(2),
+                                    ]),
+                            ]),
+
+                        // ==========================================
+                        // TAB 5: SIMBOLISME LOGO
                         // ==========================================
                         Tab::make('Simbolisme Logo')
                             ->icon(Heroicon::OutlinedShieldCheck)
@@ -410,6 +476,10 @@ class ManageIdentityContent extends Page
     protected function prepareFormData(WebContentService $contentService): array
     {
         $content = $contentService->getIdentityContent();
+
+        $content['color_pillars']['pillars'] = $contentService->resolveColorPillars(
+            $content['color_pillars']['pillars'] ?? null,
+        );
 
         $content['logo_symbolism']['slides'] = $contentService->resolveIdentitySlides(
             $content['logo_symbolism']['slides'] ?? null,

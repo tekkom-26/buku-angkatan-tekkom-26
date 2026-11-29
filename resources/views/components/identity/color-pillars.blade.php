@@ -5,82 +5,43 @@
 
 @php
     $c = $content ?? [];
+    $pillars = app(\App\Services\WebContentService::class)->resolveColorPillars(
+        $pillars ?? ($c['pillars'] ?? null),
+    );
 
-    $cometsPillars = [
-        [
-            'index' => '01',
-            'name' => 'Charcoal',
-            'role' => 'Kebersamaan · 60% Kanvas Utama',
-            'hexLabel' => '#252525',
-            'tokenName' => 'surface-card',
-            'swatchClass' => 'bg-surface-card text-text-primary border border-white/15',
-            'philosophy' => 'Melambangkan nilai Kebersamaan: fondasi yang teduh, kokoh, dan menyatukan seluruh latar belakang anggota angkatan Teknik Komputer 2026 dalam satu ruang tumbuh bersama.',
-        ],
-        [
-            'index' => '02',
-            'name' => 'Tech Gold',
-            'role' => 'Potensi Diri · 30% Aksen Utama',
-            'hexLabel' => '#D4AF37',
-            'tokenName' => 'brand-gold',
-            'swatchClass' => 'bg-brand-gold text-canvas-base border border-brand-gold-glow',
-            'philosophy' => 'Melambangkan Potensi Diri dan kejayaan rekayasa: kilau konduktor emas pada sirkuit prosesor dan madu sarang lebah yang memancarkan inovasi serta daya cipta.',
-        ],
-        [
-            'index' => '03',
-            'name' => 'Blood Red',
-            'role' => 'Ketangguhan · 10% Aksi & Tekad',
-            'hexLabel' => '#690F1D',
-            'tokenName' => 'brand-red',
-            'swatchClass' => 'bg-brand-red text-text-primary border border-brand-red-hover',
-            'philosophy' => 'Melambangkan nilai Ketangguhan: bara keberanian, tekad baja yang pantang padam saat melewati masa-masa sulit, serta energi penggerak utama koloni COMETS 2026.',
-        ],
-    ];
+    $pillarCount = count($pillars);
+    $pillarGridClass = match (true) {
+        $pillarCount <= 1 => 'grid-cols-1 max-w-md',
+        $pillarCount === 2 => 'grid-cols-1 md:grid-cols-2',
+        $pillarCount === 4 => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+        default => 'grid-cols-1 md:grid-cols-3',
+    };
+    $pillarHeadingPrefix = $pillarCount === 3 ? 'Tiga Pilar Warna Resmi' : 'Pilar Warna Resmi';
 
-    $pillars = (! empty($c['pillars']) && count($c['pillars']) === 3) ? $c['pillars'] : $cometsPillars;
+    $chantTitle = (string) ($c['chant_title'] ?? config('content.identity.color_pillars.chant_title', 'Lagu & Yel-Yel Resmi COMETS 2026'));
+    $chantDescription = (string) ($c['chant_description'] ?? config('content.identity.color_pillars.chant_description', 'Tiga bait nyanyian kebersamaan dan ketangguhan yang merangkum suka duka, solidaritas, serta semangat juang mahasiswa Teknik Komputer 2026.'));
+    $chantJargon = (string) ($c['chant_jargon'] ?? config('content.identity.color_pillars.chant_jargon', 'COMETS! SOLID LIKE A BEE, BE LIKE WE WANT TO BE, COMETS! STRONG AND FREE!'));
 
-    $chantStanzas = $c['chant_stanzas'] ?? [
-        [
-            'number' => '01',
-            'title' => 'Bait 1 — Cerita Kebersamaan',
-            'accent' => 'gold',
-            'lines' => [
-                'Ada cerita tentang sebuah canda dan tawa',
-                'Suka dan duka kami bersama',
-                'Bangun ketangguhan, kerja sama dan menghargai',
-                'Jatuh lagi, bangkit lagi!',
-                'Tertawa yang keras kawanku sayang',
-                'Kumpul lagi, asik lagi!',
-            ],
-        ],
-        [
-            'number' => '02',
-            'title' => 'Bait 2 — Solidaritas & Kolaborasi',
-            'accent' => 'red',
-            'lines' => [
-                'Inilah kami Comets',
-                'Solid, solid bersama,',
-                'Kalau solid pasti bisa!',
-                'Hey Comets!',
-                'Saling menghargai!',
-                'Bekerja sama, kami selalu terlibat!',
-            ],
-        ],
-        [
-            'number' => '03',
-            'title' => 'Bait 3 — Bangkit & Buktikan',
-            'accent' => 'red',
-            'lines' => [
-                'Inilah kami Comets!',
-                'Tetap bertahan, ha ha ha!',
-                'Bangkit berjuang!',
-                'Akan kami buktikan!',
-            ],
-        ],
-    ];
+    $rawStanzas = array_values(array_filter(
+        is_array($c['chant_stanzas'] ?? null) ? $c['chant_stanzas'] : [],
+        static fn (mixed $stanza): bool => is_array($stanza) && ! empty($stanza['lines']),
+    ));
+
+    $chantStanzas = $rawStanzas !== []
+        ? $rawStanzas
+        : config('content.identity.color_pillars.chant_stanzas', []);
+
+    $chantCount = count($chantStanzas);
 
     $fullChantText = collect($chantStanzas)
-        ->map(fn (array $stanza): string => implode("\n", $stanza['lines']))
-        ->implode("\n\n") . "\n\nSOLID LIKE A BEE, BE LIKE WE WANT TO BE, STRONG AND FREE!";
+        ->map(static function (array $stanza): string {
+            $lines = is_array($stanza['lines'] ?? null)
+                ? $stanza['lines']
+                : array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($stanza['lines'] ?? '')) ?: []), 'filled'));
+
+            return implode("\n", $lines);
+        })
+        ->implode("\n\n") . "\n\n" . $chantJargon;
 @endphp
 
 <section
@@ -98,16 +59,19 @@
                 id="color-pillars-heading"
                 class="font-display text-2xl sm:text-4xl font-bold text-text-primary tracking-tight leading-tight"
             >
-                Tiga Pilar Warna Resmi &amp; Yel-Yel {{ $cohortName ?? 'COMETS 2026' }}
+                {{ $pillarHeadingPrefix }} &amp; Yel-Yel {{ $cohortName ?? 'COMETS 2026' }}
             </h2>
         </div>
 
-        {{-- 1. 3 Color Pillars Grid (Clean Surface without Nested Token Boilerplate) --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch mb-12">
+        {{-- Color Pillars Grid (Dynamic HEX Swatch with Automatic High-Contrast Text) --}}
+        <div class="grid {{ $pillarGridClass }} gap-6 items-stretch mb-12">
             @foreach ($pillars as $pillar)
-                <article class="rounded-2xl border border-white/10 bg-surface-card/75 p-5 sm:p-6 flex flex-col justify-between gap-5">
-                    <div>
-                        <div class="h-32 w-full rounded-xl p-4 flex flex-col justify-between {{ $pillar['swatchClass'] }} mb-5">
+                <article class="min-w-0 rounded-2xl border border-white/10 bg-surface-card/75 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                    <div class="min-w-0">
+                        <div
+                            class="h-32 w-full rounded-xl p-4 flex flex-col justify-between {{ $pillar['swatchTextClass'] }} mb-5"
+                            style="background-color: {{ $pillar['hexLabel'] }};"
+                        >
                             <span class="font-mono text-xs font-semibold opacity-80">
                                 {{ $pillar['index'] }}
                             </span>
@@ -118,15 +82,15 @@
                             </div>
                         </div>
 
-                        <h3 class="font-display text-xl font-bold text-text-primary mb-1">
+                        <h3 class="font-display text-xl font-bold text-text-primary mb-1 break-words">
                             {{ $pillar['name'] }}
                         </h3>
 
-                        <p class="font-display text-xs font-semibold text-brand-gold mb-3">
+                        <p class="font-display text-xs font-semibold text-brand-gold mb-3 break-words">
                             {{ str_replace('//', '·', $pillar['role']) }}
                         </p>
 
-                        <p class="font-body text-sm leading-relaxed text-text-secondary">
+                        <p class="font-body text-sm leading-relaxed text-text-secondary break-words">
                             {{ $pillar['philosophy'] }}
                         </p>
                     </div>
@@ -155,11 +119,11 @@
                         <p class="font-display text-xs font-semibold uppercase tracking-wider text-brand-gold mb-2">
                             Yel-Yel Angkatan
                         </p>
-                        <h3 class="font-display text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
-                            Lagu &amp; Yel-Yel Resmi COMETS 2026
+                        <h3 class="font-display text-2xl sm:text-3xl font-bold text-text-primary tracking-tight break-words">
+                            {{ $chantTitle }}
                         </h3>
-                        <p class="mt-2.5 font-body text-sm text-text-secondary leading-relaxed">
-                            Tiga bait nyanyian kebersamaan dan ketangguhan yang merangkum suka duka, solidaritas, serta semangat juang mahasiswa Teknik Komputer 2026.
+                        <p class="mt-2.5 font-body text-sm text-text-secondary leading-relaxed break-words">
+                            {{ $chantDescription }}
                         </p>
                     </div>
 
@@ -167,8 +131,8 @@
                         <p class="font-display text-xs font-semibold uppercase tracking-wider text-brand-gold mb-1.5">
                             Jargon Utama
                         </p>
-                        <p class="font-display text-base sm:text-lg font-bold text-text-primary tracking-tight leading-snug">
-                            “COMETS! SOLID LIKE A BEE, BE LIKE WE WANT TO BE, COMETS! STRONG AND FREE!”
+                        <p class="font-display text-base sm:text-lg font-bold text-text-primary tracking-tight leading-snug break-words">
+                            “{{ $chantJargon }}”
                         </p>
                     </div>
 
@@ -184,11 +148,11 @@
                     </div>
                 </div>
 
-                {{-- Right: 3 Stanzas with Accessible Tabs (>= 36px touch height) --}}
+                {{-- Right: Dynamic Stanzas with Accessible Tabs (>= 36px touch height) --}}
                 <div class="lg:col-span-7 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                         <span class="font-display text-sm font-semibold text-text-primary">
-                            Lirik 3 Bait
+                            Lirik {{ $chantCount }} Bait
                         </span>
 
                         <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter bait yel-yel">
@@ -202,20 +166,23 @@
                                     : 'bg-canvas-base/60 border-white/10 text-text-secondary hover:text-text-primary'"
                                 class="min-h-9 px-3 py-1.5 rounded-lg border font-display text-xs transition-colors cursor-pointer whitespace-nowrap"
                             >
-                                Semua (3 Bait)
+                                Semua ({{ $chantCount }} Bait)
                             </button>
                             @foreach ($chantStanzas as $stanza)
+                                @php
+                                    $stanzaNumber = (string) ($stanza['number'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT));
+                                @endphp
                                 <button
                                     type="button"
                                     role="tab"
-                                    @click="activeStanza = '{{ $stanza['number'] }}'"
-                                    :aria-selected="activeStanza === '{{ $stanza['number'] }}' ? 'true' : 'false'"
-                                    :class="activeStanza === '{{ $stanza['number'] }}'
+                                    @click="activeStanza = '{{ $stanzaNumber }}'"
+                                    :aria-selected="activeStanza === '{{ $stanzaNumber }}' ? 'true' : 'false'"
+                                    :class="activeStanza === '{{ $stanzaNumber }}'
                                         ? 'bg-brand-red border-brand-red-hover text-text-primary font-semibold'
                                         : 'bg-canvas-base/60 border-white/10 text-text-secondary hover:text-text-primary'"
                                     class="min-h-9 px-3 py-1.5 rounded-lg border font-display text-xs transition-colors cursor-pointer whitespace-nowrap"
                                 >
-                                    Bait {{ $stanza['number'] }}
+                                    Bait {{ $stanzaNumber }}
                                 </button>
                             @endforeach
                         </div>
@@ -223,17 +190,23 @@
 
                     <div class="space-y-4">
                         @foreach ($chantStanzas as $stanza)
+                            @php
+                                $stanzaNumber = (string) ($stanza['number'] ?? str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT));
+                                $stanzaLines = is_array($stanza['lines'] ?? null)
+                                    ? $stanza['lines']
+                                    : array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($stanza['lines'] ?? '')) ?: []), 'filled'));
+                            @endphp
                             <article
-                                x-show="activeStanza === 'all' || activeStanza === '{{ $stanza['number'] }}'"
+                                x-show="activeStanza === 'all' || activeStanza === '{{ $stanzaNumber }}'"
                                 x-transition.opacity.duration.200ms
                                 class="p-4 sm:p-5 rounded-xl border {{ ($stanza['accent'] ?? 'gold') === 'red' ? 'border-brand-red-hover/40 bg-brand-red/12' : 'border-brand-gold/25 bg-brand-gold/8' }}"
                             >
-                                <h4 class="font-display text-xs font-semibold uppercase tracking-wider text-brand-gold mb-3 pb-2 border-b border-white/10">
-                                    {{ $stanza['title'] ?? ('Bait ' . $stanza['number']) }}
+                                <h4 class="font-display text-xs font-semibold uppercase tracking-wider text-brand-gold mb-3 pb-2 border-b border-white/10 break-words">
+                                    {{ $stanza['title'] ?? ('Bait ' . $stanzaNumber) }}
                                 </h4>
 
-                                <div class="space-y-1.5 font-display text-base sm:text-lg font-medium text-text-primary leading-relaxed">
-                                    @foreach ($stanza['lines'] as $line)
+                                <div class="space-y-1.5 font-display text-base sm:text-lg font-medium text-text-primary leading-relaxed break-words">
+                                    @foreach ($stanzaLines as $line)
                                         <p class="{{ str_ends_with($line, '!') ? 'font-bold text-brand-gold' : 'text-text-primary' }}">
                                             {{ $line }}
                                         </p>

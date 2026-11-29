@@ -38,7 +38,7 @@ class ContentImageService
      */
     public function processIdentityFormData(array $data, array $existingContent = []): array
     {
-        foreach (['vision_mission.missions', 'color_pillars.pillars', 'logo_symbolism.slides', 'mascot.slides'] as $listPath) {
+        foreach (['vision_mission.missions', 'color_pillars.pillars', 'color_pillars.chant_stanzas', 'logo_symbolism.slides', 'mascot.slides'] as $listPath) {
             $list = Arr::get($data, $listPath);
             if (is_array($list)) {
                 Arr::set($data, $listPath, array_values($list));

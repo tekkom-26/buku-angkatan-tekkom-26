@@ -286,6 +286,97 @@ class ManageIdentityContentTest extends TestCase
         );
     }
 
+    public function test_admin_can_save_custom_hex_color_pillars_of_any_count_without_tailwind_token_fields(): void
+    {
+        Livewire::actingAs($this->admin)
+            ->test(ManageIdentityContent::class)
+            ->fillForm([
+                'color_pillars' => [
+                    'pillars' => [
+                        [
+                            'index' => '01',
+                            'name' => 'Carbon Black',
+                            'role' => 'Kanvas Utama',
+                            'hexLabel' => '232323',
+                            'philosophy' => 'Dasar gelap yang kokoh.',
+                        ],
+                        [
+                            'index' => '02',
+                            'name' => 'Solar Gold',
+                            'role' => 'Aksen Utama',
+                            'hexLabel' => '#facc15',
+                            'philosophy' => 'Cahaya inovasi angkatan.',
+                        ],
+                        [
+                            'index' => '03',
+                            'name' => 'Crimson Pulse',
+                            'role' => 'Energi Aksi',
+                            'hexLabel' => '#911',
+                            'philosophy' => 'Keberanian koloni.',
+                        ],
+                        [
+                            'index' => '04',
+                            'name' => 'Ivory Mist',
+                            'role' => 'Kontras Cerah',
+                            'hexLabel' => '#F8FAFC',
+                            'philosophy' => 'Kejernihan berpikir.',
+                        ],
+                    ],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Konten Identitas Berhasil Diperbarui');
+
+        $response = $this->get('/identity');
+        $response->assertOk();
+        $response->assertSee('Carbon Black');
+        $response->assertSee('#232323');
+        $response->assertSee('background-color: #232323;', false);
+        $response->assertSee('Solar Gold');
+        $response->assertSee('background-color: #FACC15;', false);
+        $response->assertSee('Crimson Pulse');
+        $response->assertSee('background-color: #991111;', false);
+        $response->assertSee('Ivory Mist');
+        $response->assertSee('background-color: #F8FAFC;', false);
+
+        // Must never leak arbitrary HEX into Tailwind class attributes
+        $this->assertDoesNotMatchRegularExpression('/class="[^"]*#[0-9a-fA-F]{3,8}[^"]*"/', $response->getContent());
+    }
+
+    public function test_admin_can_edit_chant_jargon_and_stanzas_and_render_on_identity_page(): void
+    {
+        Livewire::actingAs($this->admin)
+            ->test(ManageIdentityContent::class)
+            ->fillForm([
+                'color_pillars' => [
+                    'chant_title' => 'Yel-Yel Terbaru COMETS',
+                    'chant_description' => 'Nyanyian kebersamaan angkatan terbaru.',
+                    'chant_jargon' => 'COMETS JAYA SELALU!',
+                    'chant_stanzas' => [
+                        [
+                            'number' => '01',
+                            'title' => 'Bait Pembuka Baru',
+                            'accent' => 'gold',
+                            'lines' => "Baris pertama yel-yel baru\nSemangat terus COMETS!",
+                        ],
+                    ],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Konten Identitas Berhasil Diperbarui');
+
+        $this->get('/identity')
+            ->assertOk()
+            ->assertSee('Yel-Yel Terbaru COMETS')
+            ->assertSee('COMETS JAYA SELALU!')
+            ->assertSee('Bait Pembuka Baru')
+            ->assertSee('Baris pertama yel-yel baru')
+            ->assertSee('Semangat terus COMETS!')
+            ->assertSee('Semua (1 Bait)');
+    }
+
     /**
      * Buat file gambar valid (PNG / JPG / WEBP) tanpa bergantung pada ekstensi GD.
      */
