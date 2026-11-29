@@ -196,4 +196,14 @@ class AdminAndStorageSecurityTest extends TestCase
             ->getJson('/api/storage/public')
             ->assertOk();
     }
+
+    public function test_production_dockerfile_configures_php_upload_limits_and_hides_php_version(): void
+    {
+        $dockerfile = (string) file_get_contents(base_path('Dockerfile'));
+
+        $this->assertStringContainsString('expose_php = Off', $dockerfile);
+        $this->assertStringContainsString('upload_max_filesize = 10M', $dockerfile);
+        $this->assertStringContainsString('post_max_size = 25M', $dockerfile);
+        $this->assertContains('max:12288', (array) config('livewire.temporary_file_upload.rules'));
+    }
 }

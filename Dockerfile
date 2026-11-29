@@ -28,9 +28,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# Enable production PHP configuration and disable PHP version exposure
+# Enable production PHP configuration, hide PHP version, and raise upload limits (supports 5 MB+ Filament uploads)
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && echo "expose_php = Off" > "$PHP_INI_DIR/conf.d/99-security.ini"
+    && printf "expose_php = Off\nupload_max_filesize = 10M\npost_max_size = 25M\nmemory_limit = 256M\nmax_file_uploads = 20\nmax_execution_time = 60\n" > "$PHP_INI_DIR/conf.d/99-app.ini"
 
 # Copy application source and build artifacts
 COPY . /app
