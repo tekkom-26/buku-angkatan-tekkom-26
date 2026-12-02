@@ -6,8 +6,8 @@ services:
       target: runtime
     image: buku-angkatan:latest
     restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8000}:80"
+    expose:
+      - "80"
     env_file:
       - path: .env
         required: false
